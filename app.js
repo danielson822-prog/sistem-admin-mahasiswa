@@ -16,6 +16,22 @@ let editModes = {
 
 const GRADE_WEIGHTS = { 'A': 4.00, 'AB': 3.50, 'B': 3.00, 'BC': 2.50, 'C': 2.00, 'D': 1.00, 'E': 0.00 };
 
+// ==========================================
+// ROLE PERMISSION GUARDS
+// ==========================================
+// admin      -> kelola Mata Kuliah, Dosen, Mahasiswa (master data)
+// dosen      -> hanya input & kirim nilai
+// mahasiswa  -> hanya lihat & cetak transkrip nilai
+function requireRole(allowedRoles, actionLabel = 'aksi ini') {
+    if (!currentSession || !allowedRoles.includes(currentSession.role)) {
+        showToast(`Akses ditolak: hanya ${allowedRoles.join(' / ')} yang bisa melakukan ${actionLabel}.`, 'error');
+        return false;
+    }
+    return true;
+}
+function canManageMaster() { return currentSession && currentSession.role === 'admin'; }
+function canInputNilai() { return currentSession && (currentSession.role === 'admin' || currentSession.role === 'dosen'); }
+
 // Data Mockup / Fallback jika koneksi Cloud Apps Script gagal atau masih kosong
 const MOCK_DOSEN = {
     '19800101': { nidn: '19800101', nama: 'Dr. Ir. Budi Santoso' },
@@ -60,7 +76,21 @@ function showLoading(status) {
     status ? overlay.classList.remove('opacity-0', 'pointer-events-none') : overlay.classList.add('opacity-0', 'pointer-events-none');
 }
 
+// Halaman yang diizinkan per role. Diberlakukan di sini (bukan cuma sembunyikan tombol)
+// supaya tetap tertutup meski dipicu lewat cara lain (mis. console/dev tools).
+const ROLE_ALLOWED_SECTIONS = {
+    admin: ['dashboard', 'master', 'input', 'view'],
+    dosen: ['dashboard', 'input', 'view'],       // dosen: TIDAK boleh lihat Master Templates
+    mahasiswa: ['view']                          // mahasiswa: TIDAK boleh lihat Grade Recorder (atau apapun selain transkrip)
+};
+
 function updateSectionActive(sectionId) {
+    const allowed = currentSession ? ROLE_ALLOWED_SECTIONS[currentSession.role] : null;
+    if (allowed && !allowed.includes(sectionId)) {
+        showToast('Akses ditolak: halaman ini tidak tersedia untuk role Anda.', 'error');
+        sectionId = allowed[0]; // fallback ke halaman pertama yang diizinkan untuk role ini
+    }
+
     const sections = ['dashboard', 'master', 'input', 'view'];
     sections.forEach(sec => {
         const el = document.getElementById(`sec-${sec}`);
@@ -68,6 +98,21 @@ function updateSectionActive(sectionId) {
             if (sec === sectionId) el.classList.remove('hidden');
             else el.classList.add('hidden');
         }
+    });
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isCurrent = btn.id.includes(sectionId);
+        btn.className = `nav-btn w-full flex items-center gap-4 px-5 py-4 rounded-xl text-base font-semibold transition-all duration-200 ${isCurrent
+            ? 'text-indigo-400 bg-indigo-500/10 border-l-4 border-indigo-500'
+            : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/50 border-l-4 border-transparent'
+            }`;
+    });
+    document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+        const isCurrent = btn.id.includes(sectionId);
+        btn.className = `mobile-nav-btn w-full flex items-center gap-4 px-5 py-4 rounded-xl text-base font-semibold transition-all duration-200 ${isCurrent
+            ? 'text-indigo-400 bg-indigo-500/10 border-l-4 border-indigo-500'
+            : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/50'
+            }`;
     });
 }
 
@@ -163,6 +208,7 @@ function loadData() {
 }
 
 function finalizeLoading() {
+    checkSession(); // pastikan currentSession/role sudah siap sebelum tabel dirender
     updateStats();
     renderMataKuliah();
     renderDosen();
@@ -171,7 +217,6 @@ function finalizeLoading() {
     updateSelects();
     renderChart();
     showLoading(false);
-    checkSession();
 }
 
 // ==========================================
@@ -190,8 +235,10 @@ function renderMataKuliah() {
             <td class="py-5 px-8 text-center text-zinc-400 font-mono">${mk.sks} SKS</td>
             <td class="py-5 px-8 text-zinc-300">${dosenName}</td>
             <td class="py-5 px-8 text-right space-x-2">
+                ${canManageMaster() ? `
                 <button onclick="prepareEditMatkul('${mk.id}')" class="p-2 bg-amber-600/20 hover:bg-amber-600 border border-amber-500/30 text-amber-400 hover:text-white rounded-lg transition text-xs"><i class="fa-solid fa-pen"></i></button>
                 <button onclick="deleteMatkul('${mk.id}')" class="p-2 bg-red-600/20 hover:bg-red-600 border border-red-500/30 text-red-400 hover:text-white rounded-lg transition text-xs"><i class="fa-solid fa-trash"></i></button>
+                ` : ''}
             </td>
         `;
         tbody.appendChild(tr);
@@ -208,8 +255,10 @@ function renderDosen() {
             <td class="py-5 px-8 font-semibold text-white font-mono">${d.nidn}</td>
             <td class="py-5 px-8 text-zinc-300 font-medium">${d.nama}</td>
             <td class="py-5 px-8 text-right space-x-2">
+                ${canManageMaster() ? `
                 <button onclick="prepareEditDosen('${d.nidn}')" class="p-2 bg-amber-600/20 hover:bg-amber-600 border border-amber-500/30 text-amber-400 hover:text-white rounded-lg transition text-xs"><i class="fa-solid fa-pen"></i></button>
                 <button onclick="deleteDosen('${d.nidn}')" class="p-2 bg-red-600/20 hover:bg-red-600 border border-red-500/30 text-red-400 hover:text-white rounded-lg transition text-xs"><i class="fa-solid fa-trash"></i></button>
+                ` : ''}
             </td>
         `;
         tbody.appendChild(tr);
@@ -226,8 +275,10 @@ function renderMahasiswa() {
             <td class="py-5 px-8 font-semibold text-white font-mono">${s.nim}</td>
             <td class="py-5 px-8 text-zinc-300 font-medium">${s.nama}</td>
             <td class="py-5 px-8 text-right space-x-2">
+                ${canManageMaster() ? `
                 <button onclick="prepareEditMahasiswa('${s.nim}')" class="p-2 bg-amber-600/20 hover:bg-amber-600 border border-amber-500/30 text-amber-400 hover:text-white rounded-lg transition text-xs"><i class="fa-solid fa-pen"></i></button>
                 <button onclick="deleteMahasiswa('${s.nim}')" class="p-2 bg-red-600/20 hover:bg-red-600 border border-red-500/30 text-red-400 hover:text-white rounded-lg transition text-xs"><i class="fa-solid fa-trash"></i></button>
+                ` : ''}
             </td>
         `;
         tbody.appendChild(tr);
@@ -311,6 +362,7 @@ function showDetail(nim) {
         const listNilai = grouped[sem];
         let semSks = 0, semBobotTotal = 0, rowsHtml = '';
 
+        const canManageNilai = canInputNilai();
         listNilai.forEach(n => {
             const mk = appData.mataKuliah[n.id_mk] || { nama: n.id_mk, sks: 0 };
             const bobot = GRADE_WEIGHTS[n.nilai_huruf] || 0.00;
@@ -324,7 +376,7 @@ function showDetail(nim) {
                     <td class="py-3 text-center font-bold text-indigo-400 font-mono">${n.nilai_huruf}</td>
                     <td class="py-3 text-center text-zinc-500 font-mono">${bobot.toFixed(2)}</td>
                     <td class="py-3 text-right">
-                        <button onclick="deleteNilai('${student.nim}', '${n.id_mk}')" class="text-red-500 hover:text-red-400 transition"><i class="fa-solid fa-trash-can"></i></button>
+                        ${canManageNilai ? `<button onclick="deleteNilai('${student.nim}', '${n.id_mk}')" class="text-red-500 hover:text-red-400 transition"><i class="fa-solid fa-trash-can"></i></button>` : ''}
                     </td>
                 </tr>
             `;
@@ -362,6 +414,7 @@ function closeDetail() { document.getElementById('student-detail-section').class
 // BACKEND ENGINE: MODIFY (EDIT) & DELETE HANDLERS
 // ==========================================
 function prepareEditMatkul(id) {
+    if (!requireRole(['admin'], 'mengubah Mata Kuliah')) return;
     const mk = appData.mataKuliah[id]; if (!mk) return;
     document.getElementById('kode_mk').value = mk.id;
     document.getElementById('kode_mk').disabled = true;
@@ -374,6 +427,7 @@ function prepareEditMatkul(id) {
 }
 
 function deleteMatkul(id) {
+    if (!requireRole(['admin'], 'menghapus Mata Kuliah')) return;
     if (!confirm("Hapus mata kuliah ini dari database cloud?")) return;
     showLoading(true);
     sendToGoogleSheets({ action: 'delete_matkul', id: id, kode: id });
@@ -382,6 +436,7 @@ function deleteMatkul(id) {
 }
 
 function prepareEditDosen(nidn) {
+    if (!requireRole(['admin'], 'mengubah Data Dosen')) return;
     const d = appData.dosen[nidn]; if (!d) return;
     document.getElementById('nidn_dosen').value = d.nidn;
     document.getElementById('nidn_dosen').disabled = true;
@@ -392,6 +447,7 @@ function prepareEditDosen(nidn) {
 }
 
 function deleteDosen(nidn) {
+    if (!requireRole(['admin'], 'menghapus Data Dosen')) return;
     if (!confirm("Hapus dosen ini dari database cloud?")) return;
     showLoading(true);
     sendToGoogleSheets({ action: 'delete_dosen', id: nidn, nidn: nidn });
@@ -400,6 +456,7 @@ function deleteDosen(nidn) {
 }
 
 function prepareEditMahasiswa(nim) {
+    if (!requireRole(['admin'], 'mengubah Data Mahasiswa')) return;
     const s = appData.students[nim]; if (!s) return;
     document.getElementById('nim_mahasiswa').value = s.nim;
     document.getElementById('nim_mahasiswa').disabled = true;
@@ -410,6 +467,7 @@ function prepareEditMahasiswa(nim) {
 }
 
 function deleteMahasiswa(nim) {
+    if (!requireRole(['admin'], 'menghapus Data Mahasiswa')) return;
     if (!confirm("Hapus mahasiswa ini dari database cloud?")) return;
     showLoading(true);
     sendToGoogleSheets({ action: 'delete_mahasiswa', id: nim, nim: nim });
@@ -418,6 +476,7 @@ function deleteMahasiswa(nim) {
 }
 
 function deleteNilai(nim, id_mk) {
+    if (!requireRole(['admin', 'dosen'], 'menghapus rekaman nilai')) return;
     if (!confirm("Hapus rekaman nilai matakuliah ini?")) return;
     showLoading(true);
     const st = appData.students[nim]; if (!st) return;
@@ -442,6 +501,7 @@ function deleteNilai(nim, id_mk) {
 // ==========================================
 document.getElementById('form-matakuliah').addEventListener('submit', async function (e) {
     e.preventDefault();
+    if (!requireRole(['admin'], 'menambah/mengubah Mata Kuliah')) return;
     const id = document.getElementById('kode_mk').value.trim();
     const nama = document.getElementById('nama_mk').value.trim();
     const sks = parseInt(document.getElementById('sks').value);
@@ -468,6 +528,7 @@ document.getElementById('form-matakuliah').addEventListener('submit', async func
 
 document.getElementById('form-dosen').addEventListener('submit', async function (e) {
     e.preventDefault();
+    if (!requireRole(['admin'], 'menambah/mengubah Data Dosen')) return;
     const nidn = document.getElementById('nidn_dosen').value.trim();
     const nama = document.getElementById('nama_dosen').value.trim();
     const form = this;
@@ -490,6 +551,7 @@ document.getElementById('form-dosen').addEventListener('submit', async function 
 
 document.getElementById('form-mahasiswa').addEventListener('submit', async function (e) {
     e.preventDefault();
+    if (!requireRole(['admin'], 'menambah/mengubah Data Mahasiswa')) return;
     const nim = document.getElementById('nim_mahasiswa').value.trim();
     const nama = document.getElementById('nama_mahasiswa').value.trim();
     const form = this;
@@ -519,6 +581,7 @@ document.getElementById('form-nilai').addEventListener('submit', async function 
     const nilai_huruf = document.getElementById('nilai_huruf').value;
     const form = this;
 
+    if (!requireRole(['admin', 'dosen'], 'menginput nilai')) return;
     if (!nim) { showToast("Pilih mahasiswa terlebih dahulu!", "error"); return; }
 
     showLoading(true);
@@ -571,6 +634,8 @@ document.getElementById('form-nilai').addEventListener('submit', async function 
 
 async function sendToGoogleSheets(data) {
     const scriptUrl = GOOGLE_SHEETS_URL;
+    // Sertakan role sesi aktif supaya backend juga bisa memvalidasi otorisasi
+    const payloadWithRole = { ...data, role: currentSession ? currentSession.role : null };
 
     try {
         const response = await fetch(scriptUrl, {
@@ -579,7 +644,7 @@ async function sendToGoogleSheets(data) {
                 // Trik kunci: Menggunakan 'text/plain' agar browser mematikan preflight OPTIONS
                 'Content-Type': 'text/plain'
             },
-            body: JSON.stringify(data) // Mengirim objek data sebagai string JSON
+            body: JSON.stringify(payloadWithRole) // Mengirim objek data sebagai string JSON
         });
 
         // Ambil sebagai teks dulu supaya kalau bukan JSON (misalnya Apps Script
