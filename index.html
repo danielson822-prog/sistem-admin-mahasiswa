@@ -1,18 +1,21 @@
 <!DOCTYPE html>
 <html lang="id" class="dark">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SiNilai - Sistem Grading Akademik Modern</title>
-  
+
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  
+
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap"
+    rel="stylesheet">
 
   <script>
     tailwind.config = {
@@ -40,26 +43,39 @@
       -webkit-backdrop-filter: blur(20px);
       border: 1px solid rgba(255, 255, 255, 0.06);
     }
+
     .glass-input {
       background: rgba(20, 20, 25, 0.6);
       border: 1px solid rgba(255, 255, 255, 0.1);
       transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     }
+
     .glass-input:focus {
       border-color: rgba(99, 102, 241, 0.7);
       box-shadow: 0 0 20px -3px rgba(99, 102, 241, 0.4);
       outline: none;
     }
-    
+
     /* Styling Cetak Transkrip Resmi */
     @media print {
       body {
         background: white !important;
         color: black !important;
       }
-      aside, header, #sec-dashboard, #sec-master, #sec-input, #search-student, .xl\:col-span-2, #btn-print-transcript, #btn-close-detail, .glow-bg {
+
+      aside,
+      header,
+      #sec-dashboard,
+      #sec-master,
+      #sec-input,
+      #search-student,
+      .xl\:col-span-2,
+      #btn-print-transcript,
+      #btn-close-detail,
+      .glow-bg {
         display: none !important;
       }
+
       #student-detail-section {
         display: block !important;
         width: 100% !important;
@@ -68,66 +84,92 @@
         border: none !important;
         padding: 0 !important;
       }
+
       .glass-panel {
         background: white !important;
         border: none !important;
       }
-      h3, h4, p, span, td, th {
+
+      h3,
+      h4,
+      p,
+      span,
+      td,
+      th {
         color: black !important;
       }
+
       table {
         border-collapse: collapse !important;
         width: 100% !important;
       }
-      th, td {
+
+      th,
+      td {
         border: 1px solid #ddd !important;
         padding: 8px !important;
       }
     }
   </style>
 </head>
-<body class="bg-zinc-950 text-zinc-100 font-sans antialiased min-h-screen selection:bg-indigo-500/30 selection:text-indigo-200 overflow-x-hidden text-base">
 
-  <div class="glow-bg fixed pointer-events-none top-0 left-1/4 w-[500px] h-[500px] bg-indigo-600/10 rounded-full blur-[140px] z-0"></div>
-  <div class="glow-bg fixed pointer-events-none bottom-10 right-1/4 w-[600px] h-[600px] bg-violet-600/10 rounded-full blur-[160px] z-0"></div>
+<body
+  class="bg-zinc-950 text-zinc-100 font-sans antialiased min-h-screen selection:bg-indigo-500/30 selection:text-indigo-200 overflow-x-hidden text-base">
 
-  <div id="loading-overlay" class="fixed inset-0 bg-black/95 backdrop-blur-2xl z-50 flex flex-col items-center justify-center transition-all duration-500">
+  <div
+    class="glow-bg fixed pointer-events-none top-0 left-1/4 w-[500px] h-[500px] bg-indigo-600/10 rounded-full blur-[140px] z-0">
+  </div>
+  <div
+    class="glow-bg fixed pointer-events-none bottom-10 right-1/4 w-[600px] h-[600px] bg-violet-600/10 rounded-full blur-[160px] z-0">
+  </div>
+
+  <div id="loading-overlay"
+    class="fixed inset-0 bg-black/95 backdrop-blur-2xl z-50 flex flex-col items-center justify-center transition-all duration-500">
     <div class="relative flex items-center justify-center">
       <div class="w-20 h-20 border-4 border-indigo-500/20 border-t-indigo-500 rounded-full animate-spin"></div>
-      <div class="absolute w-12 h-12 border-4 border-violet-500/20 border-b-violet-500 rounded-full animate-spin" style="animation-direction: reverse; animation-duration: 0.75s;"></div>
+      <div class="absolute w-12 h-12 border-4 border-violet-500/20 border-b-violet-500 rounded-full animate-spin"
+        style="animation-direction: reverse; animation-duration: 0.75s;"></div>
     </div>
     <h2 class="mt-8 text-xl font-extrabold tracking-widest text-zinc-100 font-mono">SINILAI CORE SYSTEM</h2>
     <p class="text-sm text-zinc-400 mt-3 font-mono">Sinkronisasi Database Google Sheets...</p>
   </div>
 
   <div class="flex min-h-screen relative z-10">
-    
-    <aside class="w-80 border-r border-zinc-900 bg-zinc-950/80 backdrop-blur-2xl shrink-0 hidden md:flex flex-col p-8 sticky top-0 h-screen justify-between z-30">
+
+    <aside
+      class="w-80 border-r border-zinc-900 bg-zinc-950/80 backdrop-blur-2xl shrink-0 hidden md:flex flex-col p-8 sticky top-0 h-screen justify-between z-30">
       <div>
         <div class="flex items-center gap-4 px-2 mb-12">
-          <div class="w-12 h-12 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center shadow-lg shadow-indigo-900/30">
+          <div
+            class="w-12 h-12 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center shadow-lg shadow-indigo-900/30">
             <i class="fa-solid fa-graduation-cap text-xl text-white"></i>
           </div>
           <div>
-            <h1 class="font-extrabold text-lg tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white to-zinc-400">SiNilai UI</h1>
+            <h1
+              class="font-extrabold text-lg tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white to-zinc-400">
+              SiNilai UI</h1>
             <span class="text-xs font-mono tracking-widest text-indigo-400 uppercase">Sistem Akademik</span>
           </div>
         </div>
 
         <nav class="space-y-2">
-          <button id="btn-nav-dashboard" class="nav-btn w-full flex items-center gap-4 px-5 py-4 rounded-xl text-base font-semibold transition-all duration-200 text-indigo-400 bg-indigo-500/10 border-l-4 border-indigo-500">
+          <button id="btn-nav-dashboard"
+            class="nav-btn w-full flex items-center gap-4 px-5 py-4 rounded-xl text-base font-semibold transition-all duration-200 text-indigo-400 bg-indigo-500/10 border-l-4 border-indigo-500">
             <i class="fa-solid fa-chart-pie w-6 text-center text-lg"></i>
             <span>Dashboard Hub</span>
           </button>
-          <button id="btn-nav-master" class="nav-btn w-full flex items-center gap-4 px-5 py-4 rounded-xl text-base font-semibold transition-all duration-200 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/50 border-l-4 border-transparent">
+          <button id="btn-nav-master"
+            class="nav-btn w-full flex items-center gap-4 px-5 py-4 rounded-xl text-base font-semibold transition-all duration-200 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/50 border-l-4 border-transparent">
             <i class="fa-solid fa-book-bookmark w-6 text-center text-lg"></i>
             <span>Master Templates</span>
           </button>
-          <button id="btn-nav-input" class="nav-btn w-full flex items-center gap-4 px-5 py-4 rounded-xl text-base font-semibold transition-all duration-200 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/50 border-l-4 border-transparent">
+          <button id="btn-nav-input"
+            class="nav-btn w-full flex items-center gap-4 px-5 py-4 rounded-xl text-base font-semibold transition-all duration-200 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/50 border-l-4 border-transparent">
             <i class="fa-solid fa-file-pen w-6 text-center text-lg"></i>
             <span>Grade Recorder</span>
           </button>
-          <button id="btn-nav-view" class="nav-btn w-full flex items-center gap-4 px-5 py-4 rounded-xl text-base font-semibold transition-all duration-200 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/50 border-l-4 border-transparent">
+          <button id="btn-nav-view"
+            class="nav-btn w-full flex items-center gap-4 px-5 py-4 rounded-xl text-base font-semibold transition-all duration-200 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/50 border-l-4 border-transparent">
             <i class="fa-solid fa-users-rectangle w-6 text-center text-lg"></i>
             <span>Student Directory</span>
           </button>
@@ -148,41 +190,51 @@
     </aside>
 
     <main class="flex-1 flex flex-col min-w-0">
-      
-      <header class="h-20 border-b border-zinc-900/80 bg-zinc-950/40 backdrop-blur-md flex items-center justify-between px-8 md:px-12 sticky top-0 z-40">
+
+      <header
+        class="h-20 border-b border-zinc-900/80 bg-zinc-950/40 backdrop-blur-md flex items-center justify-between px-8 md:px-12 sticky top-0 z-40">
         <div class="flex items-center gap-5">
           <button id="btn-mobile-menu" class="md:hidden text-zinc-400 hover:text-white transition">
             <i class="fa-solid fa-bars text-2xl"></i>
           </button>
-          <span class="text-sm font-mono text-zinc-400 hidden sm:inline-block">Status: <span class="text-indigo-400">Node-WA</span> x <span class="text-emerald-400">Sheets Live</span></span>
+          <span class="text-sm font-mono text-zinc-400 hidden sm:inline-block">Status: <span
+              class="text-indigo-400">Node-WA</span> x <span class="text-emerald-400">Sheets Live</span></span>
         </div>
-        
-        <div class="flex items-center gap-4">
-          <label class="text-sm text-zinc-400 font-medium hidden md:inline-block">Otoritas User:</label>
-          <select id="role-selector" class="bg-zinc-900 border border-zinc-800 rounded-xl px-4 py-2 text-sm text-zinc-200 font-semibold focus:outline-none focus:border-indigo-500 cursor-pointer">
-            <option value="admin">🔒 Administrator</option>
-            <option value="dosen">📝 Dosen Penguji</option>
-            <option value="mahasiswa">🎓 Mahasiswa</option>
-          </select>
+
+        <div id="logged-in-profile" class="flex items-center gap-4 hidden">
+          <div class="text-right">
+            <p id="user-display-name" class="text-sm font-extrabold text-white">Guest User</p>
+            <span id="user-display-role" class="text-xs font-mono text-indigo-400">Guest</span>
+          </div>
+          <button id="btn-logout"
+            class="py-2.5 px-4 bg-red-950 hover:bg-red-900 border border-red-500/20 text-red-200 text-xs font-bold rounded-xl active:scale-95 transition-all">
+            <i class="fa-solid fa-right-from-bracket mr-1.5"></i> Keluar
+          </button>
         </div>
       </header>
 
       <div class="flex-1 p-8 md:p-12 overflow-y-auto space-y-12">
 
         <section id="sec-dashboard" class="space-y-10">
-          <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 border-b border-zinc-900 pb-8">
+          <div
+            class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 border-b border-zinc-900 pb-8">
             <div>
               <h2 class="text-3xl md:text-4xl font-black text-white tracking-tight">Executive Dashboard</h2>
-              <p class="text-zinc-400 text-base mt-2">Ringkasan statistik matakuliah, total mahasiswa, dan grafik distribusi nilai.</p>
+              <p class="text-zinc-400 text-base mt-2">Ringkasan statistik matakuliah, total mahasiswa, dan grafik
+                distribusi nilai.</p>
             </div>
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            <div class="glass-panel p-8 rounded-2xl relative overflow-hidden group hover:border-zinc-700/80 transition-all duration-300 shadow-glow-indigo">
-              <div class="absolute top-0 right-0 w-32 h-32 bg-gradient-to-bl from-indigo-500/10 to-transparent rounded-bl-full pointer-events-none"></div>
+            <div
+              class="glass-panel p-8 rounded-2xl relative overflow-hidden group hover:border-zinc-700/80 transition-all duration-300 shadow-glow-indigo">
+              <div
+                class="absolute top-0 right-0 w-32 h-32 bg-gradient-to-bl from-indigo-500/10 to-transparent rounded-bl-full pointer-events-none">
+              </div>
               <div class="flex items-center justify-between mb-6">
                 <span class="text-zinc-400 text-sm font-bold uppercase tracking-widest">Master Mata Kuliah</span>
-                <div class="w-12 h-12 rounded-xl bg-indigo-500/10 flex items-center justify-center text-indigo-400 text-lg">
+                <div
+                  class="w-12 h-12 rounded-xl bg-indigo-500/10 flex items-center justify-center text-indigo-400 text-lg">
                   <i class="fa-solid fa-cubes-stacked"></i>
                 </div>
               </div>
@@ -190,11 +242,15 @@
               <span class="text-zinc-500 text-sm mt-4 block font-medium">Syllabus terdaftar</span>
             </div>
 
-            <div class="glass-panel p-8 rounded-2xl relative overflow-hidden group hover:border-zinc-700/80 transition-all duration-300 shadow-glow-emerald">
-              <div class="absolute top-0 right-0 w-32 h-32 bg-gradient-to-bl from-emerald-500/10 to-transparent rounded-bl-full pointer-events-none"></div>
+            <div
+              class="glass-panel p-8 rounded-2xl relative overflow-hidden group hover:border-zinc-700/80 transition-all duration-300 shadow-glow-emerald">
+              <div
+                class="absolute top-0 right-0 w-32 h-32 bg-gradient-to-bl from-emerald-500/10 to-transparent rounded-bl-full pointer-events-none">
+              </div>
               <div class="flex items-center justify-between mb-6">
                 <span class="text-zinc-400 text-sm font-bold uppercase tracking-widest">Mahasiswa Aktif</span>
-                <div class="w-12 h-12 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-400 text-lg">
+                <div
+                  class="w-12 h-12 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-400 text-lg">
                   <i class="fa-solid fa-graduation-cap"></i>
                 </div>
               </div>
@@ -202,11 +258,15 @@
               <span class="text-zinc-500 text-sm mt-4 block font-medium">Profil terverifikasi</span>
             </div>
 
-            <div class="glass-panel p-8 rounded-2xl relative overflow-hidden group hover:border-zinc-700/80 transition-all duration-300">
-              <div class="absolute top-0 right-0 w-32 h-32 bg-gradient-to-bl from-violet-500/10 to-transparent rounded-bl-full pointer-events-none"></div>
+            <div
+              class="glass-panel p-8 rounded-2xl relative overflow-hidden group hover:border-zinc-700/80 transition-all duration-300">
+              <div
+                class="absolute top-0 right-0 w-32 h-32 bg-gradient-to-bl from-violet-500/10 to-transparent rounded-bl-full pointer-events-none">
+              </div>
               <div class="flex items-center justify-between mb-6">
                 <span class="text-zinc-400 text-sm font-bold uppercase tracking-widest">Transaksi Nilai</span>
-                <div class="w-12 h-12 rounded-xl bg-violet-500/10 flex items-center justify-center text-violet-400 text-lg">
+                <div
+                  class="w-12 h-12 rounded-xl bg-violet-500/10 flex items-center justify-center text-violet-400 text-lg">
                   <i class="fa-solid fa-network-wired"></i>
                 </div>
               </div>
@@ -230,73 +290,207 @@
                 <i class="fa-solid fa-scale-balanced text-indigo-400"></i> Grade Multiplier SKS
               </h3>
               <div class="space-y-4">
-                <div class="flex justify-between text-sm py-1 border-b border-zinc-900"><span class="text-emerald-400 font-bold">Grade A</span><span>Bobot 4.0</span></div>
-                <div class="flex justify-between text-sm py-1 border-b border-zinc-900"><span class="text-teal-400 font-bold">Grade AB</span><span>Bobot 3.5</span></div>
-                <div class="flex justify-between text-sm py-1 border-b border-zinc-900"><span class="text-indigo-400 font-bold">Grade B</span><span>Bobot 3.0</span></div>
-                <div class="flex justify-between text-sm py-1 border-b border-zinc-900"><span class="text-amber-400 font-bold">Grade BC</span><span>Bobot 2.5</span></div>
-                <div class="flex justify-between text-sm py-1 border-b border-zinc-900"><span class="text-orange-400 font-bold">Grade C</span><span>Bobot 2.0</span></div>
-                <div class="flex justify-between text-sm py-1 border-b border-zinc-900"><span class="text-red-500 font-bold">Grade D/E</span><span>Bobot 1.0 / 0.0</span></div>
+                <div class="flex justify-between text-sm py-1 border-b border-zinc-900"><span
+                    class="text-emerald-400 font-bold">Grade A</span><span>Bobot 4.0</span></div>
+                <div class="flex justify-between text-sm py-1 border-b border-zinc-900"><span
+                    class="text-teal-400 font-bold">Grade AB</span><span>Bobot 3.5</span></div>
+                <div class="flex justify-between text-sm py-1 border-b border-zinc-900"><span
+                    class="text-indigo-400 font-bold">Grade B</span><span>Bobot 3.0</span></div>
+                <div class="flex justify-between text-sm py-1 border-b border-zinc-900"><span
+                    class="text-amber-400 font-bold">Grade BC</span><span>Bobot 2.5</span></div>
+                <div class="flex justify-between text-sm py-1 border-b border-zinc-900"><span
+                    class="text-orange-400 font-bold">Grade C</span><span>Bobot 2.0</span></div>
+                <div class="flex justify-between text-sm py-1 border-b border-zinc-900"><span
+                    class="text-red-500 font-bold">Grade D/E</span><span>Bobot 1.0 / 0.0</span></div>
               </div>
             </div>
           </div>
         </section>
 
+        <!-- ==================== MASTER PANEL ==================== -->
         <section id="sec-master" class="space-y-10 hidden">
-          <div class="border-b border-zinc-900 pb-8">
-            <h2 class="text-3xl md:text-4xl font-black text-white tracking-tight">Master Courses</h2>
-            <p class="text-zinc-400 text-base mt-2">Daftarkan daftar mata kuliah baru ke dalam database akademik.</p>
+          <div
+            class="border-b border-zinc-900 pb-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+            <div>
+              <h2 class="text-3xl md:text-4xl font-black text-white tracking-tight">Master Panel</h2>
+              <p class="text-zinc-400 text-base mt-2">Kelola data kurikulum, dosen pengampu, dan data mahasiswa
+                terdaftar.</p>
+            </div>
+            <div class="flex bg-zinc-900/60 p-1.5 rounded-2xl border border-zinc-800/80">
+              <button id="btn-tab-courses"
+                class="px-5 py-3 rounded-xl text-sm font-bold transition-all text-indigo-400 bg-indigo-500/10">Mata
+                Kuliah</button>
+              <button id="btn-tab-lecturers"
+                class="px-5 py-3 rounded-xl text-sm font-bold transition-all text-zinc-400 hover:text-white">Data
+                Dosen</button>
+              <button id="btn-tab-students"
+                class="px-5 py-3 rounded-xl text-sm font-bold transition-all text-zinc-400 hover:text-white">Data
+                Mahasiswa</button>
+            </div>
           </div>
 
           <div id="master-lock-overlay" class="hidden glass-panel p-12 rounded-2xl text-center space-y-4">
             <i class="fa-solid fa-ban text-5xl text-red-500"></i>
-            <h3 class="text-xl font-bold">Akses Ditolak (Dosen / Mahasiswa)</h3>
-            <p class="text-zinc-400">Hanya Administrator yang memiliki wewenang mengelola data master kurikulum.</p>
+            <h3 class="text-xl font-bold">Akses Ditolak</h3>
+            <p class="text-zinc-400">Hanya Administrator yang memiliki wewenang mengelola data master.</p>
           </div>
 
-          <div id="master-content" class="grid grid-cols-1 xl:grid-cols-3 gap-10 items-start">
-            <div class="glass-panel p-8 rounded-2xl space-y-8">
-              <h3 class="text-lg font-bold text-zinc-200 flex items-center gap-3">
-                <i class="fa-solid fa-plus text-indigo-500"></i> Tambah Template MK
-              </h3>
-              <form id="form-matakuliah" class="space-y-6">
-                <div>
-                  <label class="block text-sm font-semibold uppercase tracking-wider text-zinc-400 mb-2.5">Kode Matakuliah</label>
-                  <input type="text" id="kode_mk" required placeholder="Contoh: IF-202" class="w-full glass-input px-5 py-4 rounded-xl text-base text-white placeholder-zinc-600">
+          <div id="master-content" class="space-y-6">
+            <!-- TAB 1: COURSES -->
+            <div id="container-tab-courses" class="grid grid-cols-1 xl:grid-cols-3 gap-10 items-start">
+              <div class="glass-panel p-8 rounded-2xl space-y-8">
+                <h3 id="title-form-matakuliah" class="text-lg font-bold text-zinc-200 flex items-center gap-3">
+                  <i class="fa-solid fa-plus text-indigo-500"></i> Tambah Template MK
+                </h3>
+                <form id="form-matakuliah" class="space-y-6">
+                  <div>
+                    <label class="block text-sm font-semibold uppercase tracking-wider text-zinc-400 mb-2.5">Kode
+                      Matakuliah</label>
+                    <input type="text" id="kode_mk" required placeholder="Contoh: IF-202"
+                      class="w-full glass-input px-5 py-4 rounded-xl text-base text-white placeholder-zinc-600">
+                  </div>
+                  <div>
+                    <label class="block text-sm font-semibold uppercase tracking-wider text-zinc-400 mb-2.5">Nama
+                      Matakuliah</label>
+                    <input type="text" id="nama_mk" required placeholder="Contoh: Pemrograman AI"
+                      class="w-full glass-input px-5 py-4 rounded-xl text-base text-white placeholder-zinc-600">
+                  </div>
+                  <div>
+                    <label class="block text-sm font-semibold uppercase tracking-wider text-zinc-400 mb-2.5">Bobot
+                      SKS</label>
+                    <input type="number" id="sks" required min="1" max="6" placeholder="Contoh: 3"
+                      class="w-full glass-input px-5 py-4 rounded-xl text-base text-white placeholder-zinc-600">
+                  </div>
+                  <div>
+                    <label class="block text-sm font-semibold uppercase tracking-wider text-zinc-400 mb-2.5">Dosen
+                      Pengampu</label>
+                    <select id="mk_dosen" required
+                      class="w-full glass-input px-5 py-4 rounded-xl text-base text-zinc-300 focus:text-white bg-zinc-900 border border-zinc-800">
+                    </select>
+                  </div>
+                  <button type="submit" id="btn-submit-matakuliah"
+                    class="w-full py-4 px-5 bg-gradient-to-r from-indigo-600 to-indigo-500 hover:from-indigo-500 hover:to-indigo-400 active:scale-95 transition-all text-white rounded-xl text-base font-bold flex items-center justify-center gap-3">
+                    <i class="fa-solid fa-save"></i> Daftarkan Matakuliah
+                  </button>
+                </form>
+              </div>
+
+              <div class="xl:col-span-2 glass-panel rounded-2xl overflow-hidden">
+                <div class="p-8 border-b border-zinc-900/80">
+                  <h3 class="text-lg font-bold text-zinc-200">Daftar Kurikulum Aktif</h3>
                 </div>
-                <div>
-                  <label class="block text-sm font-semibold uppercase tracking-wider text-zinc-400 mb-2.5">Nama Matakuliah</label>
-                  <input type="text" id="nama_mk" required placeholder="Contoh: Pemrograman AI" class="w-full glass-input px-5 py-4 rounded-xl text-base text-white placeholder-zinc-600">
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left border-collapse">
+                    <thead>
+                      <tr
+                        class="bg-zinc-900/50 text-xs font-bold uppercase tracking-wider text-zinc-400 border-b border-zinc-900">
+                        <th class="py-5 px-8">Kode MK</th>
+                        <th class="py-5 px-8">Nama Matakuliah</th>
+                        <th class="py-5 px-8 text-center">SKS</th>
+                        <th class="py-5 px-8">Dosen Pengampu</th>
+                        <th class="py-5 px-8 text-right">Aksi</th>
+                      </tr>
+                    </thead>
+                    <tbody id="tb-matakuliah" class="divide-y divide-zinc-900 text-base"></tbody>
+                  </table>
                 </div>
-                <div>
-                  <label class="block text-sm font-semibold uppercase tracking-wider text-zinc-400 mb-2.5">Bobot SKS</label>
-                  <input type="number" id="sks" required min="1" max="6" placeholder="Contoh: 3" class="w-full glass-input px-5 py-4 rounded-xl text-base text-white placeholder-zinc-600">
-                </div>
-                <button type="submit" class="w-full py-4 px-5 bg-gradient-to-r from-indigo-600 to-indigo-500 hover:from-indigo-500 hover:to-indigo-400 active:scale-95 transition-all text-white rounded-xl text-base font-bold flex items-center justify-center gap-3">
-                  <i class="fa-solid fa-save"></i> Daftarkan Matakuliah
-                </button>
-              </form>
+              </div>
             </div>
 
-            <div class="xl:col-span-2 glass-panel rounded-2xl overflow-hidden">
-              <div class="p-8 border-b border-zinc-900/80 flex items-center justify-between">
-                <h3 class="text-lg font-bold text-zinc-200">Daftar Kurikulum Aktif</h3>
+            <!-- TAB 2: LECTURERS (DOSEN) -->
+            <div id="container-tab-lecturers" class="grid grid-cols-1 xl:grid-cols-3 gap-10 items-start hidden">
+              <div class="glass-panel p-8 rounded-2xl space-y-8">
+                <h3 id="title-form-dosen" class="text-lg font-bold text-zinc-200 flex items-center gap-3">
+                  <i class="fa-solid fa-plus text-indigo-500"></i> Tambah Data Dosen
+                </h3>
+                <form id="form-dosen" class="space-y-6">
+                  <div>
+                    <label
+                      class="block text-sm font-semibold uppercase tracking-wider text-zinc-400 mb-2.5">NIDN</label>
+                    <input type="text" id="nidn_dosen" required placeholder="Contoh: 19800101"
+                      class="w-full glass-input px-5 py-4 rounded-xl text-base text-white placeholder-zinc-600">
+                  </div>
+                  <div>
+                    <label class="block text-sm font-semibold uppercase tracking-wider text-zinc-400 mb-2.5">Nama
+                      Dosen</label>
+                    <input type="text" id="nama_dosen" required placeholder="Contoh: Dr. Ir. Budi Santoso"
+                      class="w-full glass-input px-5 py-4 rounded-xl text-base text-white placeholder-zinc-600">
+                  </div>
+                  <button type="submit" id="btn-submit-dosen"
+                    class="w-full py-4 px-5 bg-gradient-to-r from-indigo-600 to-indigo-500 hover:from-indigo-500 hover:to-indigo-400 active:scale-95 transition-all text-white rounded-xl text-base font-bold flex items-center justify-center gap-3">
+                    <i class="fa-solid fa-save"></i> Simpan Dosen
+                  </button>
+                </form>
               </div>
-              <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse">
-                  <thead>
-                    <tr class="bg-zinc-900/50 text-xs font-bold uppercase tracking-wider text-zinc-400 border-b border-zinc-900">
-                      <th class="py-5 px-8">Kode MK</th>
-                      <th class="py-5 px-8">Nama Matakuliah</th>
-                      <th class="py-5 px-8 text-center">SKS</th>
-                    </tr>
-                  </thead>
-                  <tbody id="tb-matakuliah" class="divide-y divide-zinc-900 text-base"></tbody>
-                </table>
+
+              <div class="xl:col-span-2 glass-panel rounded-2xl overflow-hidden">
+                <div class="p-8 border-b border-zinc-900/80">
+                  <h3 class="text-lg font-bold text-zinc-200">Daftar Dosen Terdaftar</h3>
+                </div>
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left border-collapse">
+                    <thead>
+                      <tr
+                        class="bg-zinc-900/50 text-xs font-bold uppercase tracking-wider text-zinc-400 border-b border-zinc-900">
+                        <th class="py-5 px-8">NIDN</th>
+                        <th class="py-5 px-8">Nama Dosen</th>
+                        <th class="py-5 px-8 text-right">Aksi</th>
+                      </tr>
+                    </thead>
+                    <tbody id="tb-dosen" class="divide-y divide-zinc-900 text-base"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB 3: STUDENTS (MAHASISWA) -->
+            <div id="container-tab-students" class="grid grid-cols-1 xl:grid-cols-3 gap-10 items-start hidden">
+              <div class="glass-panel p-8 rounded-2xl space-y-8">
+                <h3 id="title-form-mahasiswa" class="text-lg font-bold text-zinc-200 flex items-center gap-3">
+                  <i class="fa-solid fa-plus text-indigo-500"></i> Tambah Data Mahasiswa
+                </h3>
+                <form id="form-mahasiswa" class="space-y-6">
+                  <div>
+                    <label class="block text-sm font-semibold uppercase tracking-wider text-zinc-400 mb-2.5">NIM</label>
+                    <input type="text" id="nim_mahasiswa" required placeholder="Contoh: 2309116045"
+                      class="w-full glass-input px-5 py-4 rounded-xl text-base text-white placeholder-zinc-600">
+                  </div>
+                  <div>
+                    <label class="block text-sm font-semibold uppercase tracking-wider text-zinc-400 mb-2.5">Nama
+                      Mahasiswa</label>
+                    <input type="text" id="nama_mahasiswa" required placeholder="Contoh: Ronald Watson"
+                      class="w-full glass-input px-5 py-4 rounded-xl text-base text-white placeholder-zinc-600">
+                  </div>
+                  <button type="submit" id="btn-submit-mahasiswa"
+                    class="w-full py-4 px-5 bg-gradient-to-r from-indigo-600 to-indigo-500 hover:from-indigo-500 hover:to-indigo-400 active:scale-95 transition-all text-white rounded-xl text-base font-bold flex items-center justify-center gap-3">
+                    <i class="fa-solid fa-save"></i> Simpan Mahasiswa
+                  </button>
+                </form>
+              </div>
+
+              <div class="xl:col-span-2 glass-panel rounded-2xl overflow-hidden">
+                <div class="p-8 border-b border-zinc-900/80">
+                  <h3 class="text-lg font-bold text-zinc-200">Daftar Mahasiswa Terdaftar</h3>
+                </div>
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left border-collapse">
+                    <thead>
+                      <tr
+                        class="bg-zinc-900/50 text-xs font-bold uppercase tracking-wider text-zinc-400 border-b border-zinc-900">
+                        <th class="py-5 px-8">NIM</th>
+                        <th class="py-5 px-8">Nama Mahasiswa</th>
+                        <th class="py-5 px-8 text-right">Aksi</th>
+                      </tr>
+                    </thead>
+                    <tbody id="tb-mahasiswa" class="divide-y divide-zinc-900 text-base"></tbody>
+                  </table>
+                </div>
               </div>
             </div>
           </div>
         </section>
 
+        <!-- ==================== GRADE RECORDER ==================== -->
         <section id="sec-input" class="space-y-10 hidden">
           <div class="border-b border-zinc-900 pb-8">
             <h2 class="text-3xl md:text-4xl font-black text-white tracking-tight">Grade Entry Gateway</h2>
@@ -311,7 +505,8 @@
 
           <div id="input-content" class="max-w-3xl mx-auto glass-panel p-10 rounded-2xl space-y-10">
             <div class="flex items-center gap-4">
-              <div class="w-12 h-12 rounded-xl bg-violet-600/10 flex items-center justify-center text-violet-400 text-xl">
+              <div
+                class="w-12 h-12 rounded-xl bg-violet-600/10 flex items-center justify-center text-violet-400 text-xl">
                 <i class="fa-solid fa-keyboard"></i>
               </div>
               <div>
@@ -323,41 +518,46 @@
             <form id="form-nilai" class="space-y-8">
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-8">
                 <div>
-                  <label class="block text-sm font-semibold uppercase tracking-wider text-zinc-400 mb-2.5">Nomor Induk Mahasiswa (NIM)</label>
-                  <input type="text" id="nim" required placeholder="Contoh: 2309116045" class="w-full glass-input px-5 py-4 rounded-xl text-base text-white placeholder-zinc-600">
+                  <label class="block text-sm font-semibold uppercase tracking-wider text-zinc-400 mb-2.5">Pilih
+                    Mahasiswa</label>
+                  <select id="nilai_student_select" required
+                    class="w-full glass-input px-5 py-4 rounded-xl text-base text-zinc-300 focus:text-white bg-zinc-900 border border-zinc-800">
+                  </select>
                 </div>
                 <div>
-                  <label class="block text-sm font-semibold uppercase tracking-wider text-zinc-400 mb-2.5">Nama Mahasiswa</label>
-                  <input type="text" id="nama" required placeholder="Contoh: Ronald Watson" class="w-full glass-input px-5 py-4 rounded-xl text-base text-white placeholder-zinc-600">
+                  <label
+                    class="block text-sm font-semibold uppercase tracking-wider text-zinc-400 mb-2.5">Semester</label>
+                  <input type="number" id="semester" required min="1" max="14" placeholder="Contoh: 3"
+                    class="w-full glass-input px-5 py-4 rounded-xl text-base text-white placeholder-zinc-600">
                 </div>
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-8">
                 <div>
-                  <label class="block text-sm font-semibold uppercase tracking-wider text-zinc-400 mb-2.5">Semester</label>
-                  <input type="number" id="semester" required min="1" max="14" placeholder="Contoh: 3" class="w-full glass-input px-5 py-4 rounded-xl text-base text-white placeholder-zinc-600">
+                  <label class="block text-sm font-semibold uppercase tracking-wider text-zinc-400 mb-2.5">Mata
+                    Kuliah</label>
+                  <select id="id_mk" required
+                    class="w-full glass-input px-5 py-4 rounded-xl text-base text-zinc-300 focus:text-white bg-zinc-900 border border-zinc-800"></select>
                 </div>
                 <div>
-                  <label class="block text-sm font-semibold uppercase tracking-wider text-zinc-400 mb-2.5">Mata Kuliah</label>
-                  <select id="id_mk" required class="w-full glass-input px-5 py-4 rounded-xl text-base text-zinc-300 focus:text-white"></select>
+                  <label class="block text-sm font-semibold uppercase tracking-wider text-zinc-400 mb-2.5">Nilai
+                    Huruf</label>
+                  <select id="nilai_huruf" required
+                    class="w-full glass-input px-5 py-4 rounded-xl text-base text-zinc-300 focus:text-white bg-zinc-900 border border-zinc-800">
+                    <option value="A">A (Excellent - Bobot 4.00)</option>
+                    <option value="AB">AB (Outstanding - Bobot 3.50)</option>
+                    <option value="B">B (Very Good - Bobot 3.00)</option>
+                    <option value="BC">BC (Good - Bobot 2.50)</option>
+                    <option value="C">C (Satisfactory - Bobot 2.00)</option>
+                    <option value="D">D (Marginal Pass - Bobot 1.00)</option>
+                    <option value="E">E (Failure - Bobot 0.00)</option>
+                  </select>
                 </div>
-              </div>
-
-              <div>
-                <label class="block text-sm font-semibold uppercase tracking-wider text-zinc-400 mb-2.5">Nilai Huruf</label>
-                <select id="nilai_huruf" required class="w-full glass-input px-5 py-4 rounded-xl text-base text-zinc-300 focus:text-white">
-                  <option value="A">A (Excellent - Bobot 4.00)</option>
-                  <option value="AB">AB (Outstanding - Bobot 3.50)</option>
-                  <option value="B">B (Very Good - Bobot 3.00)</option>
-                  <option value="BC">BC (Good - Bobot 2.50)</option>
-                  <option value="C">C (Satisfactory - Bobot 2.00)</option>
-                  <option value="D">D (Marginal Pass - Bobot 1.00)</option>
-                  <option value="E">E (Failure - Bobot 0.00)</option>
-                </select>
               </div>
 
               <div class="pt-6">
-                <button type="submit" class="w-full py-5 px-6 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 active:scale-[0.98] transition-all text-white rounded-xl text-base font-extrabold flex items-center justify-center gap-3">
+                <button type="submit"
+                  class="w-full py-5 px-6 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 active:scale-[0.98] transition-all text-white rounded-xl text-base font-extrabold flex items-center justify-center gap-3">
                   <i class="fa-solid fa-cloud-arrow-up"></i> Submit Nilai & Kirim WA
                 </button>
               </div>
@@ -365,18 +565,19 @@
           </div>
         </section>
 
+        <!-- ==================== STUDENT DIRECTORY ==================== -->
         <section id="sec-view" class="space-y-10 hidden">
-          <div class="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-6 border-b border-zinc-900 pb-8">
+          <div
+            class="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-6 border-b border-zinc-900 pb-8">
             <div>
               <h2 class="text-3xl md:text-4xl font-black text-white tracking-tight">Student Directory</h2>
               <p class="text-zinc-400 text-base mt-2">Daftar Indeks Prestasi Kumulatif (IPK) Mahasiswa Aktif.</p>
             </div>
-            
             <div class="relative w-full xl:w-96">
-              <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-zinc-400 pointer-events-none">
-                <i class="fa-solid fa-magnifying-glass text-sm"></i>
-              </span>
-              <input type="text" id="search-student" placeholder="Cari NIM atau Nama..." class="w-full glass-input pl-12 pr-5 py-3.5 rounded-xl text-base text-white placeholder-zinc-600">
+              <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-zinc-400 pointer-events-none"><i
+                  class="fa-solid fa-magnifying-glass text-sm"></i></span>
+              <input type="text" id="search-student" placeholder="Cari NIM atau Nama..."
+                class="w-full glass-input pl-12 pr-5 py-3.5 rounded-xl text-base text-white placeholder-zinc-600">
             </div>
           </div>
 
@@ -388,7 +589,8 @@
               <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse">
                   <thead>
-                    <tr class="bg-zinc-900/50 text-xs font-bold uppercase tracking-wider text-zinc-400 border-b border-zinc-900">
+                    <tr
+                      class="bg-zinc-900/50 text-xs font-bold uppercase tracking-wider text-zinc-400 border-b border-zinc-900">
                       <th class="py-5 px-8">NIM</th>
                       <th class="py-5 px-8">Nama</th>
                       <th class="py-5 px-8 text-center">Total SKS</th>
@@ -404,9 +606,9 @@
             <div id="student-detail-section" class="glass-panel p-8 rounded-2xl space-y-8 hidden border-indigo-500/30">
               <div class="flex items-center justify-between pb-6 border-b border-zinc-900">
                 <div class="flex items-center gap-4">
-                  <div class="w-12 h-12 rounded-xl bg-indigo-500/10 flex items-center justify-center text-indigo-400 text-lg">
-                    <i class="fa-solid fa-fingerprint"></i>
-                  </div>
+                  <div
+                    class="w-12 h-12 rounded-xl bg-indigo-500/10 flex items-center justify-center text-indigo-400 text-lg">
+                    <i class="fa-solid fa-fingerprint"></i></div>
                   <div>
                     <h3 id="detail-nama" class="text-lg font-extrabold text-white">Ronald Watson</h3>
                     <p id="detail-nim" class="text-sm font-mono text-zinc-500 mt-1">NIM: 2309116045</p>
@@ -419,16 +621,17 @@
               </div>
 
               <div class="flex gap-4">
-                <button id="btn-print-transcript" class="flex-1 py-3 px-4 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 hover:border-zinc-700 transition rounded-xl text-sm font-bold text-white flex items-center justify-center gap-2">
+                <button id="btn-print-transcript"
+                  class="flex-1 py-3 px-4 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 hover:border-zinc-700 transition rounded-xl text-sm font-bold text-white flex items-center justify-center gap-2">
                   <i class="fa-solid fa-print text-indigo-400"></i> Cetak Transkrip (PDF)
                 </button>
-                <button id="btn-close-detail" onclick="closeDetail()" class="py-3 px-4 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 transition rounded-xl text-sm font-bold text-zinc-400 hover:text-white">
-                  Tutup
-                </button>
+                <button id="btn-close-detail" onclick="closeDetail()"
+                  class="py-3 px-4 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 transition rounded-xl text-sm font-bold text-zinc-400 hover:text-white">Tutup</button>
               </div>
 
               <div class="space-y-6">
-                <h4 class="text-xs font-bold uppercase tracking-widest text-indigo-400 font-mono">Academic Transcript Records</h4>
+                <h4 class="text-xs font-bold uppercase tracking-widest text-indigo-400 font-mono">Academic Transcript
+                  Records</h4>
                 <div id="tb-semester-summary" class="space-y-6"></div>
               </div>
             </div>
@@ -439,8 +642,10 @@
     </main>
   </div>
 
-  <div id="mobile-sidebar" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 transition-opacity duration-300 opacity-0 pointer-events-none md:hidden">
-    <div class="w-80 bg-zinc-950 h-full p-8 flex flex-col justify-between transform transition-transform duration-300 -translate-x-full border-r border-zinc-900">
+  <div id="mobile-sidebar"
+    class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 transition-opacity duration-300 opacity-0 pointer-events-none md:hidden">
+    <div
+      class="w-80 bg-zinc-950 h-full p-8 flex flex-col justify-between transform transition-transform duration-300 -translate-x-full border-r border-zinc-900">
       <div>
         <div class="flex items-center justify-between mb-12">
           <div class="flex items-center gap-4">
@@ -455,19 +660,23 @@
         </div>
 
         <nav class="space-y-2">
-          <button id="btn-mobile-nav-dashboard" class="mobile-nav-btn w-full flex items-center gap-4 px-5 py-4 rounded-xl text-base font-semibold transition-all duration-200 text-indigo-400 bg-indigo-500/10 border-l-4 border-indigo-500">
+          <button id="btn-mobile-nav-dashboard"
+            class="mobile-nav-btn w-full flex items-center gap-4 px-5 py-4 rounded-xl text-base font-semibold transition-all duration-200 text-indigo-400 bg-indigo-500/10 border-l-4 border-indigo-500">
             <i class="fa-solid fa-chart-pie w-6 text-lg"></i>
             <span>Dashboard Hub</span>
           </button>
-          <button id="btn-mobile-nav-master" class="mobile-nav-btn w-full flex items-center gap-4 px-5 py-4 rounded-xl text-base font-semibold transition-all duration-200 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/50">
+          <button id="btn-mobile-nav-master"
+            class="mobile-nav-btn w-full flex items-center gap-4 px-5 py-4 rounded-xl text-base font-semibold transition-all duration-200 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/50">
             <i class="fa-solid fa-book-bookmark w-6 text-lg"></i>
             <span>Master Templates</span>
           </button>
-          <button id="btn-mobile-nav-input" class="mobile-nav-btn w-full flex items-center gap-4 px-5 py-4 rounded-xl text-base font-semibold transition-all duration-200 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/50">
+          <button id="btn-mobile-nav-input"
+            class="mobile-nav-btn w-full flex items-center gap-4 px-5 py-4 rounded-xl text-base font-semibold transition-all duration-200 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/50">
             <i class="fa-solid fa-file-pen w-6 text-lg"></i>
             <span>Grade Recorder</span>
           </button>
-          <button id="btn-mobile-nav-view" class="mobile-nav-btn w-full flex items-center gap-4 px-5 py-4 rounded-xl text-base font-semibold transition-all duration-200 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/50">
+          <button id="btn-mobile-nav-view"
+            class="mobile-nav-btn w-full flex items-center gap-4 px-5 py-4 rounded-xl text-base font-semibold transition-all duration-200 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/50">
             <i class="fa-solid fa-users-rectangle w-6 text-lg"></i>
             <span>Student Directory</span>
           </button>
@@ -488,7 +697,7 @@
   <script>
     const navButtons = document.querySelectorAll('.nav-btn');
     const mobileNavButtons = document.querySelectorAll('.mobile-nav-btn');
-    
+
     const sections = {
       dashboard: document.getElementById('sec-dashboard'),
       master: document.getElementById('sec-master'),
@@ -502,20 +711,18 @@
 
       navButtons.forEach(btn => {
         const isCurrent = btn.id.includes(targetId);
-        btn.className = `nav-btn w-full flex items-center gap-4 px-5 py-4 rounded-xl text-base font-semibold transition-all duration-200 ${
-          isCurrent 
-            ? 'text-indigo-400 bg-indigo-500/10 border-l-4 border-indigo-500' 
-            : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/50 border-l-4 border-transparent'
-        }`;
+        btn.className = `nav-btn w-full flex items-center gap-4 px-5 py-4 rounded-xl text-base font-semibold transition-all duration-200 ${isCurrent
+          ? 'text-indigo-400 bg-indigo-500/10 border-l-4 border-indigo-500'
+          : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/50 border-l-4 border-transparent'
+          }`;
       });
 
       mobileNavButtons.forEach(btn => {
         const isCurrent = btn.id.includes(targetId);
-        btn.className = `mobile-nav-btn w-full flex items-center gap-4 px-5 py-4 rounded-xl text-base font-semibold transition-all duration-200 ${
-          isCurrent 
-            ? 'text-indigo-400 bg-indigo-500/10 border-l-4 border-indigo-500' 
-            : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/50'
-        }`;
+        btn.className = `mobile-nav-btn w-full flex items-center gap-4 px-5 py-4 rounded-xl text-base font-semibold transition-all duration-200 ${isCurrent
+          ? 'text-indigo-400 bg-indigo-500/10 border-l-4 border-indigo-500'
+          : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/50'
+          }`;
       });
     }
 
@@ -553,9 +760,83 @@
 
     mobileMenuBtn.addEventListener('click', openMobileSidebar);
     closeMobileBtn.addEventListener('click', closeMobileSidebar);
-    mobileSidebar.addEventListener('click', (e) => {
-      if (e.target === mobileSidebar) closeMobileSidebar();
-    });
   </script>
+  <div id="login-overlay"
+    class="fixed inset-0 bg-zinc-950/95 backdrop-blur-2xl z-50 flex items-center justify-center p-6 transition-all duration-300">
+    <div
+      class="glow-bg absolute top-10 left-1/4 w-[300px] h-[300px] bg-indigo-600/20 rounded-full blur-[100px] pointer-events-none">
+    </div>
+    <div
+      class="glow-bg absolute bottom-10 right-1/4 w-[300px] h-[300px] bg-violet-600/20 rounded-full blur-[100px] pointer-events-none">
+    </div>
+
+    <div class="glass-panel max-w-md w-full rounded-3xl p-8 space-y-8 relative z-10 shadow-glow-indigo">
+      <div class="text-center space-y-3">
+        <div
+          class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center shadow-lg shadow-indigo-900/30">
+          <i class="fa-solid fa-graduation-cap text-2xl text-white animate-pulse"></i>
+        </div>
+        <h2 class="text-2xl font-black text-white tracking-tight">Portal SiNilai</h2>
+        <p class="text-zinc-400 text-sm">Masuk untuk mengelola data akademik Anda</p>
+      </div>
+
+      <!-- Tab Switcher -->
+      <div class="flex bg-zinc-900/80 p-1.5 rounded-2xl border border-zinc-800/80">
+        <button id="tab-login-admin" type="button"
+          class="flex-1 py-2.5 rounded-xl text-sm font-bold transition-all text-white bg-indigo-600">Admin</button>
+        <button id="tab-login-dosen" type="button"
+          class="flex-1 py-2.5 rounded-xl text-sm font-bold transition-all text-zinc-400 hover:text-white">Dosen</button>
+        <button id="tab-login-mahasiswa" type="button"
+          class="flex-1 py-2.5 rounded-xl text-sm font-bold transition-all text-zinc-400 hover:text-white">Mahasiswa</button>
+      </div>
+
+      <!-- Form Container -->
+      <form id="login-form" class="space-y-6">
+        <!-- Field for Admin -->
+        <div id="login-field-admin" class="space-y-5">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-zinc-400 mb-2">Username</label>
+            <input type="text" id="login-admin-user"
+              class="w-full glass-input px-4 py-3.5 rounded-xl text-sm text-white placeholder-zinc-600"
+              placeholder="Username admin">
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-zinc-400 mb-2">Password</label>
+            <input type="password" id="login-admin-pass"
+              class="w-full glass-input px-4 py-3.5 rounded-xl text-sm text-white placeholder-zinc-600"
+              placeholder="Password admin">
+          </div>
+        </div>
+
+        <!-- Field for Dosen -->
+        <div id="login-field-dosen" class="space-y-5 hidden">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-zinc-400 mb-2">NIDN Dosen</label>
+            <input type="text" id="login-dosen-nidn"
+              class="w-full glass-input px-4 py-3.5 rounded-xl text-sm text-white placeholder-zinc-600"
+              placeholder="Masukkan NIDN (contoh: 19800101)">
+          </div>
+        </div>
+
+        <!-- Field for Mahasiswa -->
+        <div id="login-field-mahasiswa" class="space-y-5 hidden">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-zinc-400 mb-2">NIM Mahasiswa</label>
+            <input type="text" id="login-student-nim"
+              class="w-full glass-input px-4 py-3.5 rounded-xl text-sm text-white placeholder-zinc-600"
+              placeholder="Masukkan NIM (contoh: 2309116045)">
+          </div>
+        </div>
+
+        <div id="login-error" class="text-red-400 text-xs font-semibold text-center hidden"></div>
+
+        <button type="submit"
+          class="w-full py-4 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 active:scale-[0.98] transition-all text-white rounded-xl text-sm font-bold flex items-center justify-center gap-2 shadow-lg shadow-indigo-900/20">
+          <i class="fa-solid fa-right-to-bracket"></i> Masuk
+        </button>
+      </form>
+    </div>
+  </div>
 </body>
+
 </html>
